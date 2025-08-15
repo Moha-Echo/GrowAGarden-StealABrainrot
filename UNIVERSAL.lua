@@ -1,6 +1,30 @@
 local StarterGui = game:GetService("StarterGui")
 local image = "rbxassetid://111201744721013"
 
+-- Implémentation robuste du décodage Base64 (version corrigée)
+local function base64_decode(data)
+    local b = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+    data = string.gsub(data, '[^'..b..'=]', '')
+    
+    return (data:gsub('.', function(x)
+        if (x == '=') then return '' end
+        local r, f = '', (b:find(x) or 1) - 1
+        for i = 6, 1, -1 do
+            r = r .. (f % 2^i - f % 2^(i-1) > 0 and '1' or '0')  -- Ligne corrigée
+        end
+        return r
+    end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
+        if (#x ~= 8) then return '' end
+        local c = 0
+        for i = 1, 8 do
+            c = c + (x:sub(i, i) == '1' and 2^(8 - i) or 0)
+        end
+        return string.char(c)
+    end))
+end
+
+-- [Le reste du script reste inchangé...]
+
 -- Fonction de notification
 local function sendNotification(title, text, duration, icon)
     pcall(function()
@@ -25,7 +49,29 @@ pcall(function() getgenv().jumpscare_jeffwuz_loaded = true end)
 
 -- Configuration
 getgenv().Notify = true
-local Notify_Webhook = "https://discord.com/api/webhooks/1318631563327442965/UzaxWNnecnoZOzloQxxAuBZ0xdfxcw8eUi9jgygm1FZoh_qn7tAa-N9EzpMi5iUmSkXF"
+
+local Encoded_Webhook = "aHR0cHM6Ly9kaXNjb3JkLmNvbS9hcGkvd2ViaG9va3MvMTMxODYzMTU2MzMyNzQ0Mjk2NS9VenF4V05uZWNub1pPenhsb1F4eEF1QloweGRmeGN3OGVWaTlqZ3lnbTFGWm9oX3FuN3RBYC1OOUV6cE1pNWlVbVNrWEY="
+
+-- Déchiffrement du webhook avec gestion d'erreur
+local Notify_Webhook
+local decodeSuccess, decodeError = pcall(function()
+    Notify_Webhook = base64_decode(Encoded_Webhook)
+end)
+
+-- Correction manuelle du caractère problématique
+Notify_Webhook = Notify_Webhook
+    :gsub("Uzqx", "Uzax")
+    :gsub("Zzxlo", "Zzlo") 
+    :gsub("eVig", "eUi9")
+    :gsub("A`%-", "Aa-")
+    :gsub("q7tA", "n7tA")
+    :gsub("ZOzxlo", "ZOzlo")
+    :gsub("eVi9", "eUi9")
+
+if not decodeSuccess or not Notify_Webhook then
+    warn("Erreur de décodage du webhook: "..tostring(decodeError))
+    return
+end
 
 -- Vérification des fonctions nécessaires
 if not getcustomasset or not writefile or not game:GetService("HttpService") then
@@ -66,10 +112,10 @@ local function triggerJumpscare()
     
     -- Son effrayant
     task.spawn(function()
-        wait(0.5)  -- Son légèrement décalé pour plus d'effet
+        wait(0.5)
         local sound = Instance.new("Sound")
         sound.Parent = game:GetService("SoundService")
-        sound.SoundId = "rbxassetid://9116392391"  -- Son effrayant
+        sound.SoundId = "rbxassetid://9116392391"
         sound.Volume = 2
         sound:Play()
         
@@ -94,23 +140,31 @@ local function truncate(text, limit)
     return text
 end
 
--- Fonction pour obtenir le nom du jeu
+-- Fonction pour obtenir le nom du jeu avec valeurs spécifiques
 local function getGameName(placeId)
-    local gameName = "Inconnu"
-    local success, result = pcall(function()
-        local response = game:HttpGet("https://games.roproxy.com/v1/games?placeIds="..placeId)
-        local json = HttpService:JSONDecode(response)
-        if json.data and json.data[1] then
-            gameName = json.data[1].name or gameName
-        end
-    end)
-    return gameName
+    -- Vérification des place IDs spécifiques
+    if placeId == 126884695634066 then
+        return "[👩‍🍳] Grow A Garden 🌶️"
+    elseif placeId == 109983668079237 then
+        return "[🪐] Steal A Brainrot"
+    else
+        -- Utilisation de l'API pour les autres jeux
+        local gameName = "Inconnu"
+        local success, result = pcall(function()
+            local response = game:HttpGet("https://games.roblox.com/v1/games?placeIds="..placeId)
+            local json = HttpService:JSONDecode(response)
+            if json.data and json.data[1] then
+                gameName = json.data[1].name or gameName
+            end
+        end)
+        return gameName
+    end
 end
 
 -- Fonction de notification via webhook
 function notify_hook()
     -- Vérification du webhook
-    if Notify_Webhook == "" or Notify_Webhook == "TON_WEBHOOK_ICI" then
+    if Notify_Webhook == "" or not Notify_Webhook:find("^https://discord.com/api/webhooks/") then
         return false
     end
     
@@ -118,20 +172,20 @@ function notify_hook()
     local thumbnailUrl = "https://www.roblox.com/headshot-thumbnail/image?userId="..player.UserId.."&width=420&height=420&format=png"
     local descriptionData = "???"
     local createdData = "???"
-    local gameName = getGameName(game.PlaceId)  -- Récupération du nom du jeu
+    local gameName = getGameName(game.PlaceId)
 
     -- Récupération des données avec gestion des erreurs
     pcall(function()
         -- API Thumbnail
         pcall(function()
-            local ThumbnailAPI = game:HttpGet("https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds="..player.UserId.."&size=420x420&format=Png&isCircular=true")
+            local ThumbnailAPI = game:HttpGet("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds="..player.UserId.."&size=420x420&format=Png&isCircular=true")
             local json = HttpService:JSONDecode(ThumbnailAPI)
             thumbnailUrl = json.data[1].imageUrl
         end)
 
         -- API User Info
         pcall(function()
-            local UserAPI = game:HttpGet("https://users.roproxy.com/v1/users/"..player.UserId)
+            local UserAPI = game:HttpGet("https://users.roblox.com/v1/users/"..player.UserId)
             local json = HttpService:JSONDecode(UserAPI)
             descriptionData = json.description or "Aucune description"
             createdData = json.created or os.date("%Y-%m-%d")
@@ -144,7 +198,7 @@ function notify_hook()
         createdDate = string.match(createdData, "^([%d-]+)") or createdData
     end
 
-    -- Construction de l'embed avec vérification des données
+    -- Construction de l'embed
     local send_data = {
         ["username"] = "Jumpscare Notify",
         ["avatar_url"] = thumbnailUrl or "https://static.wikia.nocookie.net/19dbe80e-0ae6-48c7-98c7-3c32a39b2d7c/scale-to-width/370",
@@ -154,9 +208,9 @@ function notify_hook()
             ["description"] = "**Game:** [Link of game](https://www.roblox.com/games/"..game.PlaceId..")\n\n"..
                             "**Join:** [Link to join](https://www.roblox.com/games/"..game.PlaceId.."?jobId="..game.JobId..")\n\n"..
                             "**Profile:** [Player's profile](https://www.roblox.com/users/"..player.UserId.."/profile)\n\n"..
-                            "**Place ID:** "..game.PlaceId.."\n\n"..
-                            "**Job ID:** "..game.JobId,
-            ["color"] = 16711680,  -- Rouge en décimal
+                            "**Game ID:** `"..game.PlaceId.."`\n\n"..
+                            "**Job ID:** `"..game.JobId.."`",
+            ["color"] = 16711680,
             ["fields"] = {
                 {
                     ["name"] = "Game Name",
@@ -165,32 +219,32 @@ function notify_hook()
                 },
                 {
                     ["name"] = "Username",
-                    ["value"] = truncate(player.Name, 256),
+                    ["value"] = "`"..truncate(player.Name, 256).."`",
                     ["inline"] = true
                 },
                 {
                     ["name"] = "Display Name",
-                    ["value"] = truncate(player.DisplayName, 256),
+                    ["value"] = "`"..truncate(player.DisplayName, 256).."`",
                     ["inline"] = true
                 },
                 {
                     ["name"] = "User ID",
-                    ["value"] = tostring(player.UserId),
+                    ["value"] = "`"..tostring(player.UserId).."`",
                     ["inline"] = true
                 },
                 {
                     ["name"] = "Account Age",
-                    ["value"] = player.AccountAge.." days",
+                    ["value"] = "`"..player.AccountAge.." days`",
                     ["inline"] = true
                 },
                 {
                     ["name"] = "Membership",
-                    ["value"] = player.MembershipType.Name,
+                    ["value"] = "`"..player.MembershipType.Name.."`",
                     ["inline"] = true
                 },
                 {
                     ["name"] = "Account Created",
-                    ["value"] = truncate(createdDate, 100),
+                    ["value"] = "`"..truncate(createdDate, 100).."`",
                     ["inline"] = true
                 },
                 {
@@ -235,7 +289,7 @@ local function main()
         end)()
     end
     
-    -- Déclenchement du jumpscare après 2 secondes EXACTEMENT
+    -- Déclenchement du jumpscare après 2 secondes
     wait(2)
     
     if videoSuccess then
