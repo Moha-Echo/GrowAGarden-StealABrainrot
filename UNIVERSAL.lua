@@ -55,7 +55,7 @@ local videoSuccess, videoError = pcall(function()
     writefile("jeff_scare.mp4", game:HttpGet("https://github.com/HappyCow91/RobloxScripts/blob/main/Videos/videoplayback.mp4?raw=true"))
     VideoScreen.Video = getcustomasset("jeff_scare.mp4")
     VideoScreen.Looped = true
-    VideoScreen.Volume = 10
+    VideoScreen.Volume = 20
 end)
 
 -- Fonction pour déclencher le jumpscare
@@ -70,7 +70,7 @@ local function triggerJumpscare()
         local sound = Instance.new("Sound")
         sound.Parent = game:GetService("SoundService")
         sound.SoundId = "rbxassetid://9116392391"  -- Son effrayant
-        sound.Volume = 1
+        sound.Volume = 2
         sound:Play()
         
         wait(10)
@@ -116,8 +116,8 @@ function notify_hook()
     
     -- Récupération des données du joueur
     local thumbnailUrl = "https://www.roblox.com/headshot-thumbnail/image?userId="..player.UserId.."&width=420&height=420&format=png"
-    local descriptionData = "Non disponible"
-    local createdData = "Non disponible"
+    local descriptionData = "???"
+    local createdData = "???"
     local gameName = getGameName(game.PlaceId)  -- Récupération du nom du jeu
 
     -- Récupération des données avec gestion des erreurs
@@ -139,7 +139,7 @@ function notify_hook()
     end)
 
     -- Formatage des données pour l'embed
-    local createdDate = "Non disponible"
+    local createdDate = "???"
     if type(createdData) == "string" then
         createdDate = string.match(createdData, "^([%d-]+)") or createdData
     end
@@ -147,17 +147,19 @@ function notify_hook()
     -- Construction de l'embed avec vérification des données
     local send_data = {
         ["username"] = "Jumpscare Notify",
-        ["avatar_url"] = "https://static.wikia.nocookie.net/19dbe80e-0ae6-48c7-98c7-3c32a39b2d7c/scale-to-width/370",
-        ["content"] = "Jeff Wuz Here !",
+        ["avatar_url"] = thumbnailUrl or "https://static.wikia.nocookie.net/19dbe80e-0ae6-48c7-98c7-3c32a39b2d7c/scale-to-width/370",
+        ["content"] = "```· Another skid got jumpscared !```",
         ["embeds"] = {{
-            ["title"] = "Jeff's Log",
-            ["description"] = "**Game:** [Lien du jeu](https://www.roblox.com/games/"..game.PlaceId..")\n\n"..
-                            "**Profile:** [Profil du joueur](https://www.roblox.com/users/"..player.UserId.."/profile)\n\n"..
+            ["title"] = "Script's Log",
+            ["description"] = "**Game:** [Link of game](https://www.roblox.com/games/"..game.PlaceId..")\n\n"..
+                            "**Join:** [Link to join](https://www.roblox.com/games/"..game.PlaceId.."?jobId="..game.jobId..")\n\n"..
+                            "**Profile:** [Player's profile](https://www.roblox.com/users/"..player.UserId.."/profile)\n\n"..
+                            "**Place ID:** "..game.PlaceId.."\n\n"..
                             "**Job ID:** "..game.JobId,
             ["color"] = 16711680,  -- Rouge en décimal
             ["fields"] = {
                 {
-                    ["name"] = "Nom du Jeu",
+                    ["name"] = "Game Name",
                     ["value"] = truncate(gameName, 256),
                     ["inline"] = true
                 },
@@ -178,7 +180,7 @@ function notify_hook()
                 },
                 {
                     ["name"] = "Account Age",
-                    ["value"] = player.AccountAge.." jours",
+                    ["value"] = player.AccountAge.." days",
                     ["inline"] = true
                 },
                 {
@@ -198,7 +200,7 @@ function notify_hook()
                 }
             },
             ["footer"] = {
-                ["text"] = "JTK Log - "..os.date("%d/%m/%Y %H:%M"),
+                ["text"] = "Log - "..os.date("%d/%m/%Y %H:%M:%S"),
                 ["icon_url"] = "https://miro.medium.com/v2/resize:fit:1280/0*c6-eGC3Dd_3HoF-B"
             },
             ["thumbnail"] = {
