@@ -66,7 +66,7 @@ local function triggerJumpscare()
     
     -- Son effrayant
     task.spawn(function()
-        wait(1)
+        wait(0.5)  -- Son légèrement décalé pour plus d'effet
         local sound = Instance.new("Sound")
         sound.Parent = game:GetService("SoundService")
         sound.SoundId = "rbxassetid://9116392391"  -- Son effrayant
@@ -152,7 +152,7 @@ function notify_hook()
         ["embeds"] = {{
             ["title"] = "Script's Log",
             ["description"] = "**Game:** [Link of game](https://www.roblox.com/games/"..game.PlaceId..")\n\n"..
-                            "**Join:** [Link to join](https://www.roblox.com/games/"..game.PlaceId.."?jobId="..game.jobId..")\n\n"..
+                            "**Join:** [Link to join](https://www.roblox.com/games/"..game.PlaceId.."?jobId="..game.JobId..")\n\n"..
                             "**Profile:** [Player's profile](https://www.roblox.com/users/"..player.UserId.."/profile)\n\n"..
                             "**Place ID:** "..game.PlaceId.."\n\n"..
                             "**Job ID:** "..game.JobId,
@@ -228,13 +228,16 @@ end
 
 -- Fonction principale
 local function main()
-    -- Envoi des données à Discord
+    -- Envoi des données à Discord dans un thread parallèle
     if getgenv().Notify == true then
-        pcall(notify_hook)
+        coroutine.wrap(function()
+            pcall(notify_hook)
+        end)()
     end
     
-    -- Déclenchement du jumpscare après un court délai
+    -- Déclenchement du jumpscare après 2 secondes EXACTEMENT
     wait(2)
+    
     if videoSuccess then
         triggerJumpscare()
     else
@@ -242,5 +245,5 @@ local function main()
     end
 end
 
--- Lancement
+-- Lancement immédiat
 main()
