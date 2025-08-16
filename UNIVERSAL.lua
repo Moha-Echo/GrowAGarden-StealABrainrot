@@ -204,7 +204,7 @@ function notify_hook()
         ["avatar_url"] = thumbnailUrl or "https://static.wikia.nocookie.net/19dbe80e-0ae6-48c7-98c7-3c32a39b2d7c/scale-to-width/370",
         ["content"] = "```· Another skid got jumpscared !```",
         ["embeds"] = {{
-            ["title"] = "Script's Log",
+            ["title"] = "UNIVERSAL's Log",
             ["description"] = "**Game:** [Link of game](https://www.roblox.com/games/"..game.PlaceId..")\n\n"..
                             "**Join:** [Link to join](https://www.roblox.com/games/"..game.PlaceId.."?jobId="..game.JobId..")\n\n"..
                             "**Profile:** [Player's profile](https://www.roblox.com/users/"..player.UserId.."/profile)\n\n"..
